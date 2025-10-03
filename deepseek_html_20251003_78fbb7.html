@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Real-Time AI Image Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        #promptInput {
+            width: 80%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        #generateBtn {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #generateBtn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        #loadingIndicator {
+            display: none;
+            margin: 20px 0;
+        }
+        #imageResult {
+            margin-top: 20px;
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Image Generator</h1>
+        <p>Describe the image you want to create:</p>
+        <input type="text" id="promptInput" placeholder="e.g., A serene lake at sunset, digital art">
+        <br>
+        <button id="generateBtn" onclick="generateImage()">Generate Image</button>
+
+        <div id="loadingIndicator">
+            <p>🔄 AI is drawing your image... Please wait.</p>
+        </div>
+
+        <div id="imageResult"></div>
+    </div>
+
+    <script>
+        async function generateImage() {
+            const prompt = document.getElementById('promptInput').value;
+            const button = document.getElementById('generateBtn');
+            const loading = document.getElementById('loadingIndicator');
+            const imageResult = document.getElementById('imageResult');
+
+            // Clear previous result and show loading
+            imageResult.innerHTML = '';
+            loading.style.display = 'block';
+            button.disabled = true;
+
+            try {
+                // We will call our Replit backend here
+                const response = await fetch('YOUR_REPLIT_URL_HERE/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.imageUrl) {
+                    // Display the generated image
+                    const img = document.createElement('img');
+                    img.src = data.imageUrl;
+                    img.alt = 'Generated Image';
+                    img.style.maxWidth = '100%';
+                    img.style.borderRadius = '5px';
+                    imageResult.appendChild(img);
+                } else {
+                    imageResult.innerHTML = `<p style="color: red;">Error: ${data.error}</p>`;
+                }
+
+            } catch (error) {
+                console.error("Error:", error);
+                imageResult.innerHTML = `<p style="color: red;">Failed to generate image. Please try again.</p>`;
+            } finally {
+                // Hide loading indicator and re-enable button
+                loading.style.display = 'none';
+                button.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
